@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#087F5B" />
+    <meta name="description" content="كتالوج أدوية ومستلزمات طبية وأسعارها يعمل دون إنترنت" />
+    <link rel="icon" href="/favicon-64.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="فارما ليست" />
+    <title>فارما ليست</title>
+    <style>
+      /* Initial loading screen, visible before JavaScript runs. */
+      html, body { margin: 0; background: #F7F9FA; }
+      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; font-family: system-ui, sans-serif; color: #087F5B; }
+      #boot img { width: 200px; height: auto; }
+      #boot .logo { width: 72px; height: 72px; border-radius: 20px; background: #087F5B; display: flex; align-items: center; justify-content: center; }
+      #boot .logo::before, #boot .logo::after { content: ''; position: absolute; background: #fff; border-radius: 3px; }
+      #boot .logo { position: relative; }
+      #boot .logo::before { width: 12px; height: 40px; }
+      #boot .logo::after { width: 40px; height: 12px; }
+      #boot .bar { width: 120px; height: 4px; border-radius: 4px; background: #DDF5E9; overflow: hidden; }
+      #boot .bar i { display: block; width: 40%; height: 100%; background: #087F5B; animation: boot 1s ease-in-out infinite alternate; }
+      @keyframes boot { from { transform: translateX(0); } to { transform: translateX(-150%); } }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="boot"><img src="/client-logo.png" alt="Palm Distribution" width="200" /><div class="bar"><i></i></div></div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

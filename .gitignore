@@ -1,0 +1,9 @@
+node_modules
+dist
+dev-dist
+*.log
+.DS_Store
+*.zip
+*.tsbuildinfo
+فاتورة تطبيق بالم.jpg
+Baby park price list NOV 2026.pdf
