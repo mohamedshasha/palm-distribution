@@ -61,7 +61,7 @@ export default function BackupPage() {
       title: mode === 'replace' ? 'استبدال كل البيانات الحالية؟' : 'دمج النسخة مع البيانات الحالية؟',
       message:
         mode === 'replace'
-          ? 'سيتم حذف كل الأصناف والتصنيفات والمفضلة الحالية على هذا الجهاز واستبدالها بمحتوى النسخة. لا يمكن التراجع.'
+          ? 'سيتم حذف كل الأصناف والتصنيفات والمفضلة والفواتير الحالية على هذا الجهاز واستبدالها بمحتوى النسخة. لا يمكن التراجع.'
           : 'ستُضاف سجلات النسخة، وتُستبدل السجلات التي لها نفس المعرّف. باقي البيانات الحالية تبقى كما هي.',
       confirmLabel: mode === 'replace' ? 'استبدال واستعادة' : 'دمج',
       danger: mode === 'replace',
@@ -93,7 +93,7 @@ export default function BackupPage() {
             <EmptyState icon={DatabaseBackup} title="لا توجد نسخة احتياطية بعد" tone="warn" text="بياناتك محفوظة على هذا الجهاز فقط. أنشئ نسخة احتياطية واحفظها في مكان آمن (Google Drive أو بريدك) لتجنب فقدانها." />
           )}
           <p className="small muted">
-            ملف JSON يحتوي الأصناف والتصنيفات وسجل الأسعار والمفضلة والإعدادات العامة. لا يتضمن رمز PIN.
+            ملف JSON يحتوي الأصناف والتصنيفات وسجل الأسعار والمفضلة والفواتير والإعدادات العامة. لا يتضمن رمز PIN.
           </p>
           <label className="checkbox">
             <input type="checkbox" checked={includeImages} onChange={(e) => setIncludeImages(e.target.checked)} />
