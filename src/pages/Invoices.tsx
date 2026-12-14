@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronLeft, FilePlus2, ReceiptText } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '../components/Common';
 import { TopBar } from '../components/Layout';
@@ -12,24 +12,37 @@ import { useDebounced } from '../lib/hooks';
 import { normalize } from '../lib/search';
 import { useSettings } from '../lib/settings';
 
+/** Rows drawn at a time: the log stays fast with thousands of invoices. */
+const PAGE = 50;
+
 export default function InvoicesPage() {
   const settings = useSettings();
   const all = useLiveQuery(() => db.invoices.orderBy('number').reverse().toArray(), []);
   const [q, setQ] = useState('');
   const dq = useDebounced(q);
 
+  const [shown, setShown] = useState(PAGE);
+
+  // Search text is built once per data change, not on every keystroke.
+  const indexed = useMemo(
+    () =>
+      (all ?? []).map((inv) => ({
+        inv,
+        hay: normalize(
+          [invoiceNo(inv.number), String(inv.number), inv.customer, inv.date, ...inv.lines.map((l) => `${l.name} ${l.code}`)].join(' '),
+        ),
+      })),
+    [all],
+  );
+
   const list = useMemo(() => {
-    if (!all) return [];
     const n = normalize(dq);
-    if (!n) return all;
+    if (!n) return all ?? [];
     const tokens = n.split(' ').filter(Boolean);
-    return all.filter((inv) => {
-      const hay = normalize(
-        [invoiceNo(inv.number), String(inv.number), inv.customer, inv.date, ...inv.lines.map((l) => `${l.name} ${l.code}`)].join(' '),
-      );
-      return tokens.every((t) => hay.includes(t));
-    });
-  }, [all, dq]);
+    return indexed.filter(({ hay }) => tokens.every((t) => hay.includes(t))).map(({ inv }) => inv);
+  }, [all, indexed, dq]);
+
+  useEffect(() => setShown(PAGE), [dq]);
 
   const sum = list.reduce((s, i) => s + i.total, 0);
 
@@ -68,7 +81,7 @@ export default function InvoicesPage() {
               <p className="muted center">لا توجد فواتير مطابقة.</p>
             ) : (
               <div className="list">
-                {list.map((inv) => (
+                {list.slice(0, shown).map((inv) => (
                   <Link key={inv.id} to={`/invoices/${inv.id}`} className="inv-item">
                     <span className="inv-badge num">{invoiceNo(inv.number)}</span>
                     <span className="grow" style={{ minWidth: 0 }}>
@@ -81,6 +94,11 @@ export default function InvoicesPage() {
                     <ChevronLeft size={18} className="muted" />
                   </Link>
                 ))}
+                {list.length > shown && (
+                  <button type="button" className="btn secondary block" onClick={() => setShown((s) => s + PAGE * 2)}>
+                    عرض المزيد ({list.length - shown} فاتورة أخرى)
+                  </button>
+                )}
               </div>
             )}
           </>
