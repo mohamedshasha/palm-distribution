@@ -29,7 +29,9 @@ npm run preview    # معاينة نسخة الإنتاج: http://localhost:4173
 
 انشر مجلد `dist/` على أي استضافة ملفات ثابتة تدعم HTTPS، مثل Netlify أو Vercel أو Cloudflare Pages أو GitHub Pages.
 - ملف `public/_redirects` (Netlify/Cloudflare) و`vercel.json` يوجّهان كل المسارات إلى `index.html` لكي تعمل الروابط المباشرة مثل `/products/123`.
-- يجب أن يُنشر التطبيق في جذر النطاق (`/`).
+- للنشر في مجلد فرعي اضبط `BASE_PATH` عند البناء، مثل `BASE_PATH=/palm-distribution/ npm run build`. على Git Bash في ويندوز أضف `MSYS_NO_PATHCONV=1`.
+
+**النشر الحالي:** https://mohamedshasha.github.io/palm-distribution/ عبر GitHub Pages. الملف `.github/workflows/deploy.yml` يشغّل الاختبارات ويبني التطبيق وينشره تلقائياً مع كل push إلى `main`، وينسخ `index.html` إلى `404.html` لكي تعمل الروابط المباشرة.
 
 ## تثبيت التطبيق على الهاتف (PWA)
 
