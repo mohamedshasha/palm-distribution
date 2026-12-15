@@ -86,7 +86,10 @@ export interface Invoice {
   /** YYYY-MM-DD */
   date: string;
   customer: string;
+  /** Pricing used to fill line prices in the editor (not printed). */
   priceType: PriceType;
+  /** Sales representative printed on the invoice. Missing on older invoices. */
+  rep?: string;
   /** Language the invoice is printed in. Missing on invoices made before it existed = Arabic. */
   lang?: InvoiceLang;
   lines: InvoiceLine[];

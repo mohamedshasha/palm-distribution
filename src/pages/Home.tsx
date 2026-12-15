@@ -1,6 +1,7 @@
 import { Bell, Info, PackagePlus, SearchX, Settings, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { InstallBanner } from '../components/InstallApp';
 import { useRequestAdmin } from '../components/AdminGate';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { EmptyState } from '../components/Common';
@@ -84,6 +85,7 @@ export default function HomePage() {
             {settings.businessName}
           </p>
         )}
+        <InstallBanner />
         <SearchBox value={query} onChange={setQuery} placeholder="ابحث باسم الصنف أو الكود…" />
 
         {searching ? (

@@ -18,6 +18,8 @@ export interface Settings {
   pinSalt: string | null;
   lastBackupAt: string | null;
   /** Language of new invoices; remembers the last choice. */
+  /** Last sales rep typed on an invoice: prefilled on the next one. */
+  lastRep: string;
   invoiceLang: 'ar' | 'en';
 }
 
@@ -36,6 +38,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pinHash: null,
   pinSalt: null,
   lastBackupAt: null,
+  lastRep: '',
   invoiceLang: 'ar',
 };
 

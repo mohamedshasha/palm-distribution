@@ -239,6 +239,7 @@ await page.getByRole('radio', { name: 'قطاعي' }).click();
 check('retail switch re-prices lines', (await totalTxt()).includes('85,680'), await totalTxt());
 await page.getByRole('radio', { name: 'جملة' }).click();
 await page.locator('#inv-customer').fill('صيدلية الشفاء');
+await page.locator('#inv-rep').fill('أحمد علي');
 await shot('09-invoice-editor', true);
 await noHScroll('invoice editor');
 await page.getByRole('button', { name: 'حفظ الفاتورة' }).click();
@@ -292,15 +293,53 @@ check('English invoice PDF downloads', /invoice-0002/.test(enPdf.suggestedFilena
 }
 await page.goto(BASE + '/invoices/new');
 check('new invoice remembers the last language', (await page.getByRole('radio', { name: 'English' }).getAttribute('aria-checked')) === 'true');
+check('new invoice prefills the last sales rep', (await page.locator('#inv-rep').inputValue()) === 'أحمد علي');
 await page.goto(BASE + '/invoices');
 await page.locator('.inv-item').first().waitFor();
 check('invoice log lists both', (await page.locator('.inv-item').count()) === 2);
+check('invoice log shows the sales rep', (await page.locator('.inv-item').first().innerText()).includes('المندوب: أحمد علي'));
+await page.locator('.search input, input[type=search]').first().fill('أحمد');
+await page.waitForTimeout(400);
+check('invoice search finds by sales rep', (await page.locator('.inv-item').count()) === 2);
 await shot('11-invoices');
 
 // 17. More page
 await page.goto(BASE + '/more');
 await page.waitForTimeout(300);
 await shot('07-more', true);
+{
+  // Install from inside the app: no browser prompt yet -> manual steps.
+  const item = page.locator('button.menu-item', { hasText: 'تثبيت التطبيق' });
+  check('More page has an install button', await item.isVisible());
+  await item.click();
+  check('install help opens when the browser has no prompt', await appears(page.getByRole('dialog', { name: 'تثبيت التطبيق' })));
+  await page.getByRole('button', { name: 'حسناً' }).click();
+  // Browser offers installation -> our button replays its dialog.
+  await page.evaluate(() => {
+    window.__prompted = false;
+    const e = new Event('beforeinstallprompt', { cancelable: true });
+    e.prompt = async () => { window.__prompted = true; };
+    e.userChoice = Promise.resolve({ outcome: 'accepted' });
+    window.dispatchEvent(e);
+  });
+  await item.click();
+  await page.waitForFunction(() => window.__prompted, null, { timeout: 5000 }).catch(() => {});
+  check('install button opens the browser install dialog', await page.evaluate(() => window.__prompted));
+  check('install button hides after installing', await item.isHidden());
+}
+// Home banner: shown in the browser, closable, and stays closed.
+{
+  const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p2 = await ctx2.newPage();
+  await p2.goto(BASE + '/');
+  const banner = p2.locator('.install-banner');
+  check('home shows the install banner', await appears(banner));
+  await banner.getByRole('button', { name: 'إخفاء' }).click();
+  await p2.reload();
+  await p2.locator('.prod-card').first().waitFor();
+  check('closed install banner stays hidden', await banner.isHidden());
+  await ctx2.close();
+}
 
 // 18. Offline after first load (service worker)
 await page.goto(BASE + '/');

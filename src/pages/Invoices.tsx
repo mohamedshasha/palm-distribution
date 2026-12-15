@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { EmptyState } from '../components/Common';
 import { TopBar } from '../components/Layout';
 import { SearchBox } from '../components/SearchBox';
-import { invoiceNo, PRICE_TYPE_LABEL } from '../data/invoices';
+import { invoiceNo } from '../data/invoices';
 import { db } from '../db/db';
 import { formatDate, formatPrice } from '../lib/format';
 import { useDebounced } from '../lib/hooks';
@@ -29,7 +29,7 @@ export default function InvoicesPage() {
       (all ?? []).map((inv) => ({
         inv,
         hay: normalize(
-          [invoiceNo(inv.number), String(inv.number), inv.customer, inv.date, ...inv.lines.map((l) => `${l.name} ${l.code}`)].join(' '),
+          [invoiceNo(inv.number), String(inv.number), inv.customer, inv.rep ?? '', inv.date, ...inv.lines.map((l) => `${l.name} ${l.code}`)].join(' '),
         ),
       })),
     [all],
@@ -68,7 +68,7 @@ export default function InvoicesPage() {
           <EmptyState icon={ReceiptText} title="لا توجد فواتير بعد" text="أنشئ أول فاتورة: اختر الأصناف واكتب الكميات، ويُحسب الإجمالي تلقائياً." />
         ) : (
           <>
-            <SearchBox value={q} onChange={setQ} placeholder="ابحث برقم الفاتورة أو العميل أو الصنف…" scan={false} />
+            <SearchBox value={q} onChange={setQ} placeholder="ابحث برقم الفاتورة أو العميل أو المندوب أو الصنف…" scan={false} />
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <span className="small muted">
                 {list.length} فاتورة
@@ -87,7 +87,7 @@ export default function InvoicesPage() {
                     <span className="grow" style={{ minWidth: 0 }}>
                       <span className="nm">{inv.customer || 'بدون اسم عميل'}</span>
                       <span className="xs muted">
-                        <span className="num">{formatDate(`${inv.date}T00:00:00`)}</span> • {inv.lines.length} صنف • {PRICE_TYPE_LABEL[inv.priceType]}
+                        <span className="num">{formatDate(`${inv.date}T00:00:00`)}</span> • {inv.lines.length} صنف{inv.rep ? ` • المندوب: ${inv.rep}` : ''}
                       </span>
                     </span>
                     <strong className="num total">{formatPrice(inv.total, inv.currency)}</strong>

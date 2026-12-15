@@ -19,7 +19,7 @@ import {
 } from '../data/products';
 import { CATALOG, CATALOG_COUNT, installCatalogOnce, loadCatalog } from '../data/catalog';
 import { invoiceMoney } from '../lib/invoicePdf';
-import { invoiceNo, invoiceTotals, productPrice, saveInvoice, deleteInvoice, nextInvoiceNumber } from '../data/invoices';
+import { invoiceNo, invoiceTotals, productPrice, saveInvoice, deleteInvoice, nextInvoiceNumber, recentReps } from '../data/invoices';
 import { __sha256ForTests, checkPin, setPin } from '../lib/admin';
 import { formatPrice, parseNumber } from '../lib/format';
 import { normalize, searchProducts, sortProducts } from '../lib/search';
@@ -267,6 +267,11 @@ describe('invoices', () => {
     expect(a.lines).toHaveLength(1);
     expect(a.total).toBe(33600);
     expect(a.customer).toBe('صيدلية النيل');
+    expect(a.rep).toBe('');
+    const withRep = await saveInvoice({ ...base, rep: '  أحمد   علي ', lines: [{ productId: null, code: '', name: 'x', qty: 1, price: 1 }] });
+    expect(withRep.rep).toBe('أحمد علي');
+    expect(await recentReps()).toEqual(['أحمد علي']);
+    await deleteInvoice(withRep.id);
     const b = await saveInvoice({ ...base, lines: [{ productId: null, code: '', name: 'x', qty: 1, price: 5 }] });
     expect(b.number).toBe(2);
 

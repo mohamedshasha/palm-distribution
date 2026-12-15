@@ -36,6 +36,8 @@ export const isFilled = (l: Pick<InvoiceLine, 'name'>) => l.name.trim().length >
 export interface InvoiceDraft {
   date: string;
   customer: string;
+  /** Sales representative; optional so older callers keep working. */
+  rep?: string;
   priceType: PriceType;
   lang: InvoiceLang;
   lines: InvoiceLine[];
@@ -66,6 +68,7 @@ function clean(draft: InvoiceDraft): InvoiceDraft {
   return {
     ...draft,
     customer: draft.customer.trim().replace(/\s+/g, ' '),
+    rep: (draft.rep ?? '').trim().replace(/\s+/g, ' ').slice(0, 80),
     notes: draft.notes.trim().slice(0, 500),
     lines,
   };
@@ -105,6 +108,15 @@ export async function recentCustomers(limit = 30): Promise<string[]> {
   const counts = new Map<string, number>();
   for (const inv of await db.invoices.orderBy('createdAt').reverse().limit(500).toArray()) {
     if (inv.customer) counts.set(inv.customer, (counts.get(inv.customer) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([n]) => n);
+}
+
+/** Previous sales rep names, most used first. */
+export async function recentReps(limit = 20): Promise<string[]> {
+  const counts = new Map<string, number>();
+  for (const inv of await db.invoices.orderBy('createdAt').reverse().limit(500).toArray()) {
+    if (inv.rep) counts.set(inv.rep, (counts.get(inv.rep) ?? 0) + 1);
   }
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([n]) => n);
 }

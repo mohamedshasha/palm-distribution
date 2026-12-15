@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useRequestAdmin } from '../components/AdminGate';
+import { InstallMenuItem } from '../components/InstallApp';
 import { BrandSignature, TopBar } from '../components/Layout';
 import { useToast } from '../components/Toast';
 import { exitAdmin, pinRequired, useAdmin } from '../lib/admin';
@@ -82,7 +83,8 @@ export default function MorePage() {
           <div className="list menu">
             <Item to="/categories" icon={Tags} label="التصنيفات" />
             <Item to="/price-list" icon={FileSpreadsheet} label="قائمة الأسعار (PDF)" desc="حفظ PDF ومشاركته عبر واتساب" />
-              <Item to="/invoices" icon={ReceiptText} label="الفواتير" desc="فاتورة جديدة، سجل الفواتير، مشاركة PDF" />
+            <Item to="/invoices" icon={ReceiptText} label="الفواتير" desc="فاتورة جديدة، سجل الفواتير، مشاركة PDF" />
+            <InstallMenuItem />
           </div>
         </section>
 

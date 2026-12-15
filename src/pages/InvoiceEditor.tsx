@@ -14,6 +14,7 @@ import {
   PRICE_TYPE_LABEL,
   productPrice,
   recentCustomers,
+  recentReps,
   saveInvoice,
   todayIso,
 } from '../data/invoices';
@@ -74,9 +75,11 @@ export default function InvoiceEditorPage() {
   const source = useLiveQuery(async () => (fromId ? ((await db.invoices.get(fromId)) ?? null) : null), [fromId]);
   const nextNo = useLiveQuery(() => nextInvoiceNumber(), []);
   const customers = useLiveQuery(() => recentCustomers(), []) ?? [];
+  const reps = useLiveQuery(() => recentReps(), []) ?? [];
 
   const [date, setDate] = useState(todayIso());
   const [customer, setCustomer] = useState('');
+  const [rep, setRep] = useState(settings.lastRep ?? '');
   const [priceType, setPriceType] = useState<PriceType>('wholesale');
   const [lang, setLang] = useState<InvoiceLang>(settings.invoiceLang ?? 'ar');
   const [lines, setLines] = useState<UiLine[]>([blank()]);
@@ -93,6 +96,7 @@ export default function InvoiceEditorPage() {
     loaded.current = true;
     if (!inv) return;
     setCustomer(inv.customer);
+    setRep(inv.rep ?? '');
     setPriceType(inv.priceType);
     setLang(inv.lang ?? 'ar');
     setLines(withTrailingBlank(inv.lines.map(fromLine)));
@@ -146,8 +150,8 @@ export default function InvoiceEditorPage() {
   const save = async () => {
     setSaving(true);
     try {
-      const inv = await saveInvoice({ date, customer, priceType, lang, notes, lines: filled.map(toLine) }, id);
-      updateSettings({ invoiceLang: lang }); // next new invoice starts in the same language
+      const inv = await saveInvoice({ date, customer, rep, priceType, lang, notes, lines: filled.map(toLine) }, id);
+      updateSettings({ invoiceLang: lang, lastRep: rep.trim() }); // next new invoice starts in the same language
       toast(id ? 'حُفظت التعديلات' : `حُفظت الفاتورة رقم ${invoiceNo(inv.number)}`, 'success');
       nav(`/invoices/${inv.id}`, { replace: true });
     } catch (e) {
@@ -201,9 +205,27 @@ export default function InvoiceEditorPage() {
               ))}
             </datalist>
           </div>
+          <div className="field inv-customer">
+            <label htmlFor="inv-rep">المندوب</label>
+            <input
+              id="inv-rep"
+              className="input"
+              value={rep}
+              placeholder="اسم المندوب"
+              list="inv-reps"
+              autoComplete="off"
+              maxLength={80}
+              onChange={(e) => setRep(e.target.value)}
+            />
+            <datalist id="inv-reps">
+              {reps.map((r) => (
+                <option key={r} value={r} />
+              ))}
+            </datalist>
+          </div>
           <div className="field inv-type">
-            <span className="label">نوع السعر</span>
-            <div className="segmented" role="radiogroup" aria-label="نوع السعر">
+            <span className="label">الأسعار من</span>
+            <div className="segmented" role="radiogroup" aria-label="الأسعار من">
               {(['wholesale', 'retail'] as const).map((t) => (
                 <button key={t} type="button" role="radio" aria-checked={priceType === t} className={priceType === t ? 'on' : ''} onClick={() => changeType(t)}>
                   {PRICE_TYPE_LABEL[t]}

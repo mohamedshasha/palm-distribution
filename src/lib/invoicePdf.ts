@@ -1,4 +1,4 @@
-import { invoiceNo, invoiceTotals, lineTotal, PRICE_TYPE_LABEL, PRICE_TYPE_LABEL_EN } from '../data/invoices';
+import { invoiceNo, invoiceTotals, lineTotal } from '../data/invoices';
 import type { Invoice, InvoiceLang } from '../db/types';
 import { formatDate, formatNumber, formatPrice } from './format';
 import { A4_H, A4_W, C, canvasesToPdf, drawLogo, font, loadFonts, loadImage, MARGIN, newPage, text, wrapText } from './pdfCanvas';
@@ -37,7 +37,7 @@ const LABELS = {
     number: 'رقم الفاتورة:',
     date: 'التاريخ:',
     customer: 'العميل:',
-    priceType: 'نوع السعر:',
+    rep: 'المندوب:',
     idx: '#',
     code: 'الكود',
     item: 'الصنف',
@@ -58,7 +58,7 @@ const LABELS = {
     number: 'Invoice No.:',
     date: 'Date:',
     customer: 'Customer:',
-    priceType: 'Price type:',
+    rep: 'Sales rep:',
     idx: '#',
     code: 'Code',
     item: 'Item',
@@ -181,7 +181,6 @@ export async function renderInvoicePages(o: InvoicePdfOptions): Promise<HTMLCanv
   last.height = y + tailH + FOOT_H + M / 2;
 
   const totals = invoiceTotals(inv.lines);
-  const priceLabel = rtl ? PRICE_TYPE_LABEL[inv.priceType] : PRICE_TYPE_LABEL_EN[inv.priceType];
 
   return pages.map((pg, pi) => {
     const { canvas, ctx } = newPage(W, pg.height);
@@ -216,7 +215,7 @@ export async function renderInvoicePages(o: InvoicePdfOptions): Promise<HTMLCanv
       kv(L.number, invoiceNo(inv.number), 24, by + 32, half - 40);
       kv(L.date, dateText, half + 10, by + 32, half - 40);
       kv(L.customer, inv.customer || '—', 24, by + 78, half - 40);
-      kv(L.priceType, priceLabel, half + 10, by + 78, half - 40);
+      kv(L.rep, inv.rep || '—', half + 10, by + 78, half - 40);
       y = M + HEAD_FIRST;
     } else {
       text(ctx, L.continued(invoiceNo(inv.number)), at(0), M + 20, { weight: 700, size: 26, color: C.primaryDark, align: START });
